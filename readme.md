@@ -1,4 +1,4 @@
-# **SignIt — Bidirectional Indian Sign Language Recognition and Learning**
+# **Bidirectional Indian Sign Language Recognition and Learning**
 
 SignIt is an interactive Indian Sign Language (ISL) learning and research application developed as part of a bidirectional ISL communication project. It bridges two complementary tasks: recognizing a sign performed in front of a camera, and presenting a selected sign to a learner through visual demonstrations.
 
