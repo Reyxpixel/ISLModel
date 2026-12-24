@@ -130,15 +130,12 @@ class Tracker:
 
 class Recogniser:
     def __init__(self, model_path):
-        from isl_model.model import SignBiLSTM
+        from isl_model.model import load_model
         from isl_model.preprocess import preprocess
         self.preprocess = preprocess
-        ckpt = torch.load(model_path, map_location="cpu")
+        self.model, ckpt = load_model(model_path)
         self.labels = ckpt["labels"]
         self.with_position = ckpt.get("with_position", False)
-        self.model = SignBiLSTM(ckpt["features"], len(self.labels))
-        self.model.load_state_dict(ckpt["state_dict"])
-        self.model.eval()
 
     def top3(self, hands, screens, faces):
         x = self.preprocess(hands, screens, faces, with_position=self.with_position)

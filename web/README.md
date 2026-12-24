@@ -7,6 +7,7 @@ Everything needed to run the sign recogniser in a web page, with no Python serve
 |---|---|
 | `model/model.onnx` | The default model (`models/include_position.pt`: 91 signs, with hand position) |
 | `model/config.json` | Its sign names (`labels`, in output order) and the preprocessing settings |
+| `model_270/` | The same two files for `models/all_270.pt` (270 signs, 18.7 MB). To use it, load `model_270/` instead of `model/` in `index.html` |
 | `preprocess.js` | Turns a take's MediaPipe output into the model's input. A port of `isl_model/preprocess.py` |
 | `index.html` | A minimal working page: webcam, press space, sign, see the top 3 guesses |
 | `export_onnx.py` | Re-creates `model/` from a `.pt` file, after retraining |

@@ -21,7 +21,7 @@ import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
-from isl_model.model import SignBiLSTM                     # noqa: E402
+from isl_model.model import load_model                     # noqa: E402
 from isl_model.preprocess import preprocess                # noqa: E402
 
 NODE_SCRIPT = """
@@ -60,20 +60,18 @@ def main():
         js = [np.array(x, np.float32).reshape(cfg["seq_len"], cfg["n_features"])
               for x in json.load(open(os.path.join(tmp, "out.json")))]
 
-    ckpt = torch.load(os.path.join(HERE, "..", "models", "include_position.pt"), map_location="cpu")
-    model = SignBiLSTM(ckpt["features"], len(ckpt["labels"]))
-    model.load_state_dict(ckpt["state_dict"])
-    model.eval()
-    sess = ort.InferenceSession(os.path.join(HERE, "model", "model.onnx"))
-    diff, agree = 0.0, 0
-    for r, j in zip(ref, js):
-        diff = max(diff, float(np.abs(r - j).max()))
-        with torch.no_grad():
-            torch_top = int(model(torch.from_numpy(r)[None]).argmax())
-        onnx_top = int(sess.run(None, {"features": j[None]})[0].argmax())
-        agree += torch_top == onnx_top
-    print(f"{len(takes)} takes: largest feature difference {diff:.2e}, "
-          f"top guess agrees on {agree}/{len(takes)} (Python + PyTorch vs JS + ONNX)")
+    for pt, folder in (("include_position.pt", "model"), ("all_270.pt", "model_270")):
+        model, _ = load_model(os.path.join(HERE, "..", "models", pt))
+        sess = ort.InferenceSession(os.path.join(HERE, folder, "model.onnx"))
+        diff, agree = 0.0, 0
+        for r, j in zip(ref, js):
+            diff = max(diff, float(np.abs(r - j).max()))
+            with torch.no_grad():
+                torch_top = int(model(torch.from_numpy(r)[None]).argmax())
+            onnx_top = int(sess.run(None, {"features": j[None]})[0].argmax())
+            agree += torch_top == onnx_top
+        print(f"{pt}: {len(takes)} takes, largest feature difference {diff:.2e}, "
+              f"top guess agrees on {agree}/{len(takes)} (Python + PyTorch vs JS + ONNX)")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ import os
 import numpy as np
 import torch
 
-from isl_model.model import SignBiLSTM
+from isl_model.model import load_model
 from isl_model.preprocess import preprocess
 
 
@@ -37,11 +37,8 @@ def main():
     ap.add_argument("--model", default="models/include_position.pt")
     args = ap.parse_args()
 
-    ckpt = torch.load(args.model, map_location="cpu")
+    model, ckpt = load_model(args.model)
     labels, with_position = ckpt["labels"], ckpt.get("with_position", False)
-    model = SignBiLSTM(ckpt["features"], len(labels))
-    model.load_state_dict(ckpt["state_dict"])
-    model.eval()
 
     right = known = total = 0
     for word, take in find_takes(args.path):

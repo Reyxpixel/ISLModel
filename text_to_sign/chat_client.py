@@ -99,16 +99,13 @@ class SignReader:
         from mediapipe.tasks import python as mp_python
         from mediapipe.tasks.python import vision
         from mpipe import extract_landmarks
-        from isl_model.model import SignBiLSTM
+        from isl_model.model import load_model
         from isl_model.preprocess import preprocess
 
         self.cv2, self.mp, self.np, self.torch = cv2, mp, np, torch
         self.extract_landmarks, self.preprocess = extract_landmarks, preprocess
-        ckpt = torch.load(model_path, map_location="cpu")
+        self.model, ckpt = load_model(model_path)
         self.labels = ckpt["labels"]
-        self.model = SignBiLSTM(ckpt["features"], len(self.labels))
-        self.model.load_state_dict(ckpt["state_dict"])
-        self.model.eval()
         self.with_position = ckpt.get("with_position", False)
         self.face = None
         if self.with_position:

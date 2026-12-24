@@ -49,13 +49,28 @@ python live_demo.py --model models/include_plus_vansh.pt
 | Model | Signs | Uses | Test accuracy |
 |---|---|---|---|
 | `models/include_position.pt` (default) | 91: INCLUDE greetings, pronouns, days/time, animals, people, colours + team H/I words | hand shape + hand position relative to the face | 96.4% (581/603) |
+| `models/all_270.pt` | 270: all of INCLUDE (262) + 8 more team H/I words | hand shape + hand position | 98.7% (595/603) on the same takes as the default model; 97.1% (792/816) on INCLUDE's whole test split |
 | `models/include_91_before_webcam.pt` | same 91 signs, without mmkay's webcam takes | hand shape + hand position | 97.1% (511/526) |
 | `models/include_38_position.pt` | 38 INCLUDE signs | hand shape + hand position | 96.8% (92/95) |
 | `models/include_plus_vansh.pt` | 38 INCLUDE + 20 team words | hand shape only | 98.4% (566/575) |
 
-Each has a confusion matrix (`*_confusion.png`) and per-sign scores (`*_report.txt`) next to it.
+Each has per-sign scores (`*_report.txt`) next to it, and all but `all_270.pt` a confusion matrix
+(`*_confusion.png`).
 Test takes come from the same signers as the training takes, so expect lower accuracy on new
 people.
+
+`all_270.pt` is a newer design: three copies of a small convolution + attention network
+(`ConvFormer` in `isl_model/model.py`), averaged. It was trained on INCLUDE, 261 clips from the
+ISLRTC dictionary, Vansh's H/I takes and mmkay's webcam takes, plus darker, blurrier,
+lower-resolution and lower-fps copies of them. On INCLUDE signers left out of training, this design
+gets about 77%, and the BiLSTM about 61%. To try it:
+
+```
+python live_demo.py --model models/all_270.pt
+```
+
+INCLUDE and the ISLRTC dictionary sign some words differently (mother, they, thursday, ...), and
+nearly all the training takes use INCLUDE's version. `train.py` trains the BiLSTM only.
 
 ## Test on recordings without a webcam
 

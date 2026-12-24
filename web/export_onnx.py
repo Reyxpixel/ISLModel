@@ -15,7 +15,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from isl_model.model import SignBiLSTM                     # noqa: E402
+from isl_model.model import load_model                     # noqa: E402
 from isl_model import preprocess as pp                     # noqa: E402
 
 
@@ -25,10 +25,7 @@ def main():
     ap.add_argument("--out", default="web/model")
     args = ap.parse_args()
 
-    ckpt = torch.load(args.model, map_location="cpu")
-    model = SignBiLSTM(ckpt["features"], len(ckpt["labels"]))
-    model.load_state_dict(ckpt["state_dict"])
-    model.eval()
+    model, ckpt = load_model(args.model)
     os.makedirs(args.out, exist_ok=True)
     onnx_path = os.path.join(args.out, "model.onnx")
 

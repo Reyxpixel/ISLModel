@@ -21,7 +21,7 @@ from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
 from mpipe import extract_landmarks                 # importing mpipe loads the hand detector
-from isl_model.model import SignBiLSTM
+from isl_model.model import load_model
 from isl_model.preprocess import preprocess
 
 WINDOW = "ISL live demo"
@@ -38,11 +38,8 @@ def main():
     ap.add_argument("--camera", type=int, default=0)
     args = ap.parse_args()
 
-    ckpt = torch.load(args.model, map_location="cpu")
+    model, ckpt = load_model(args.model)
     labels = ckpt["labels"]
-    model = SignBiLSTM(ckpt["features"], len(labels))
-    model.load_state_dict(ckpt["state_dict"])
-    model.eval()
     with_position = ckpt.get("with_position", False)
     face_detector = None
     if with_position:
